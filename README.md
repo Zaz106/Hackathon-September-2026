@@ -16,7 +16,7 @@ From the repo root (`D:\Hackathon - May 2026`), run:
 
 ```powershell
 docker compose build
-docket compose run
+docker compose run
 docker compose up --build
 ```
 
