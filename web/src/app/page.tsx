@@ -1,119 +1,201 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  getCampuses,
-  getPlan,
-  getSchedule,
-  getStatus,
-  type Campus,
-  type CampusSchedule,
-  type CampusStatus,
-  type Plan,
+  getCampuses, getDays, getPlan, getSchedule,
+  type Campus, type CampusSchedule, type CampusStatus, type DayInfo, type Plan,
 } from "@/lib/api";
-import { minutesToTime } from "@/lib/time";
+import { minutesToTime, timeToMinutes } from "@/lib/time";
 import StageSelect from "@/components/controls/StageSelect";
 import TimeScrubber from "@/components/controls/TimeScrubber";
-import PlanForm, { type PlanFormValues } from "@/components/controls/PlanForm";
-import OutageTimeline from "@/components/timeline/OutageTimeline";
+import PlanForm from "@/components/controls/PlanForm";
 import PlanPanel from "@/components/plan/PlanPanel";
 import "./page.css";
 
 const CampusMap = dynamic(() => import("@/components/map/CampusMap"), {
   ssr: false,
-  loading: () => (
-    <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--text-muted)" }}>
-      Loading map…
-    </div>
-  ),
+  loading: () => <div className="page-map-loading">Loading map…</div>,
 });
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const todayISO  = () => new Date().toISOString().slice(0, 10);
 
 export default function Home() {
-  const [stage, setStage] = useState(4);
-  const [time, setTime] = useState(600); // minutes since midnight
-  const [form, setForm] = useState<PlanFormValues>({ home: "sandton" });
+  // ── State ─────────────────────────────────────────────────────────────────
+  const [stage,           setStage]          = useState(4);
+  const [time,            setTime]           = useState(600);   // minutes since midnight
+  const [home,            setHome]           = useState("sandton");
+  const [planStartMin,    setPlanStartMin]   = useState(600);   // 10:00
+  const [planEndMin,      setPlanEndMin]     = useState(840);   // 14:00
+  const [selectedDate,    setSelectedDate]   = useState(() => todayISO());
+  const [userLocation,    setUserLocation]   = useState<{ lat: number; lng: number } | null>(null);
+  const [locationError,   setLocationError]  = useState<string | null>(null);
 
-  const [campuses, setCampuses] = useState<Campus[]>([]);
-  const [schedule, setSchedule] = useState<CampusSchedule[]>([]);
-  const [statuses, setStatuses] = useState<CampusStatus[]>([]);
-  const [plan, setPlan] = useState<Plan | null>(null);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [campuses,  setCampuses]  = useState<Campus[]>([]);
+  const [schedule,  setSchedule]  = useState<CampusSchedule[]>([]);
+  const [days,      setDays]      = useState<DayInfo[]>([]);
+  const [plan,      setPlan]      = useState<Plan | null>(null);
+  const [apiError,  setApiError]  = useState<string | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
 
-  // Plan window is always: scrubber time → scrubber time + 4 hours (capped at 24:00)
-  const planStart = minutesToTime(time);
-  const planEnd   = minutesToTime(Math.min(time + 240, 1440));
+  const planStart = minutesToTime(planStartMin);
+  const planEnd   = minutesToTime(Math.min(planEndMin, 1440));
 
+  // ── Initial data load ──────────────────────────────────────────────────────
   useEffect(() => {
     getCampuses().then(setCampuses).catch((e) => setApiError(errorText(e)));
+    getDays(60).then(setDays).catch(console.error);
   }, []);
 
-  // Stage or time → refresh status (map colours) and schedule (timeline)
+  // Auto-set today's stage once days are loaded
   useEffect(() => {
-    let cancelled = false;
-    const handle = setTimeout(() => {
-      Promise.all([getStatus(stage, minutesToTime(time)), getSchedule(stage)])
-        .then(([nextStatuses, nextSchedule]) => {
-          if (cancelled) return;
-          setStatuses(nextStatuses);
-          setSchedule(nextSchedule);
-          setApiError(null);
-        })
-        .catch((e) => !cancelled && setApiError(errorText(e)));
-    }, 150);
-    return () => { cancelled = true; clearTimeout(handle); };
-  }, [stage, time]);
+    const today = days.find((d) => d.date === todayISO());
+    if (today) setStage(today.stage);
+  }, [days]);
 
-  // Home campus, scrubber time, or stage → refresh plan
+  // ── Fetch schedule when stage changes (date change updates stage first) ────
   useEffect(() => {
     let cancelled = false;
-    getPlan(form.home, planStart, planEnd, stage)
-      .then((nextPlan) => {
-        if (cancelled) return;
-        setPlan(nextPlan);
-        setPlanError(null);
-      })
-      .catch((e) => !cancelled && setPlanError(errorText(e)));
+    getSchedule(stage)
+      .then((s) => { if (!cancelled) { setSchedule(s); setApiError(null); } })
+      .catch((e) => { if (!cancelled) setApiError(errorText(e)); });
     return () => { cancelled = true; };
-  }, [form.home, planStart, planEnd, stage]);
+  }, [stage]);
+
+  // ── Derive statuses from cached schedule + live time (zero API calls) ──────
+  const statuses = useMemo<CampusStatus[]>(() =>
+    campuses.map((c) => {
+      const cs = schedule.find((s) => s.campusId === c.id);
+      if (!cs) return { campusId: c.id, powered: true, nextChange: null };
+
+      const powered = !cs.outages.some(
+        (o) => timeToMinutes(o.start) <= time && time < timeToMinutes(o.end),
+      );
+
+      let nextChange: string | null = null;
+      if (powered) {
+        const nxt = cs.outages.find((o) => timeToMinutes(o.start) > time);
+        nextChange = nxt?.start ?? null;
+      } else {
+        const cur = cs.outages.find(
+          (o) => timeToMinutes(o.start) <= time && time < timeToMinutes(o.end),
+        );
+        nextChange = cur?.end ?? null;
+      }
+      return { campusId: c.id, powered, nextChange };
+    }),
+    [campuses, schedule, time],
+  );
+
+  // ── Fetch plan when window / home / stage changes ─────────────────────────
+  useEffect(() => {
+    if (planStartMin >= planEndMin) return;
+    let cancelled = false;
+    getPlan(home, planStart, planEnd, stage)
+      .then((p) => { if (!cancelled) { setPlan(p); setPlanError(null); } })
+      .catch((e) => { if (!cancelled) setPlanError(errorText(e)); });
+    return () => { cancelled = true; };
+  }, [home, planStart, planEnd, stage]);
+
+  // ── Date picker → auto-select preset stage ────────────────────────────────
+  const handleDateChange = (date: string) => {
+    setSelectedDate(date);
+    const info = days.find((d) => d.date === date);
+    if (info) setStage(info.stage);
+  };
+
+  // ── Live location ─────────────────────────────────────────────────────────
+  const handleLocationRequest = () => {
+    if (!navigator.geolocation) {
+      setLocationError("Geolocation is not supported by this browser.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocationError(null);
+      },
+      () => setLocationError("Could not get location — please allow access."),
+    );
+  };
 
   const targetId = plan && !plan.stayPut ? plan.fullyPowered[0]?.campusId : undefined;
 
+  // Compute min/max dates for the date picker from the days data
+  const minDate = days[0]?.date;
+  const maxDate = days[days.length - 1]?.date;
+
   return (
     <main className="page-main">
+      {/* ── Header ──────────────────────────────────────────────────────── */}
       <header className="page-header">
-        <h1 className="page-title">Emeris Cross-Campus Load-Shedding Planner</h1>
-        <p className="page-subtitle">
-          I&apos;m at campus X and need power for the next few hours. Which Emeris campus should I go to?
-        </p>
-        {apiError && (
-          <p className="page-api-error">Cannot reach the API: {apiError}</p>
-        )}
+        <div>
+          <h1 className="page-title">Emeris Campus Planner</h1>
+          <p className="page-subtitle">
+            Which campus has power for your study window?
+          </p>
+        </div>
+        {apiError && <p className="page-api-error">API error: {apiError}</p>}
       </header>
 
-      <div className="page-grid">
-        <section className="page-controls">
-          <StageSelect value={stage} onChange={setStage} />
-          <TimeScrubber value={time} onChange={setTime} />
-          <PlanForm campuses={campuses} values={form} onChange={setForm} />
-        </section>
+      {/* ── Map (full width, prominent) ──────────────────────────────────── */}
+      <section className="page-map-wrap">
+        <CampusMap
+          campuses={campuses}
+          statuses={statuses}
+          homeId={home}
+          targetId={targetId}
+          userLocation={userLocation}
+        />
+      </section>
 
-        <section className="page-map">
-          <CampusMap campuses={campuses} statuses={statuses} homeId={form.home} targetId={targetId} />
-        </section>
+      {/* ── Date + Stage bar (below map) ─────────────────────────────────── */}
+      <div className="page-date-bar">
+        <div className="page-date-bar__field">
+          <label className="page-date-bar__label" htmlFor="date-picker">Date</label>
+          <input
+            id="date-picker"
+            type="date"
+            className="page-date-bar__input"
+            value={selectedDate}
+            min={minDate}
+            max={maxDate}
+            onChange={(e) => handleDateChange(e.target.value)}
+          />
+        </div>
+        <div className="page-date-bar__field page-date-bar__field--stage">
+          <StageSelect value={stage} onChange={setStage} />
+        </div>
       </div>
 
-      <OutageTimeline campuses={campuses} schedule={schedule} time={time} />
+      {/* ── Bottom grid: controls + plan ─────────────────────────────────── */}
+      <div className="page-bottom-grid">
+        <section className="page-controls">
+          <TimeScrubber label="Time of day" value={time} onChange={setTime} />
 
-      <PlanPanel
-        plan={plan}
-        campuses={campuses}
-        window={{ start: planStart, end: planEnd, stage }}
-        error={planError}
-      />
+          <div className="page-controls__divider" />
+
+          <PlanForm
+            campuses={campuses}
+            home={home}
+            onHomeChange={setHome}
+            onLocationRequest={handleLocationRequest}
+            locationError={locationError}
+            planStartMinutes={planStartMin}
+            planEndMinutes={planEndMin}
+            onPlanStartChange={setPlanStartMin}
+            onPlanEndChange={setPlanEndMin}
+          />
+        </section>
+
+        <PlanPanel
+          plan={plan}
+          campuses={campuses}
+          window={{ start: planStart, end: planEnd, stage }}
+          error={planError}
+        />
+      </div>
     </main>
   );
 }

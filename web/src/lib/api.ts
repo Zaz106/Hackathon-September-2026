@@ -23,7 +23,7 @@ export type CampusStatus = {
 export type RelocationOption = {
   campusId: string;
   travelMinutes: number;
-  poweredFrom?: string; // only present for partially powered options
+  poweredFrom?: string;
   poweredUntil: string;
 };
 
@@ -32,6 +32,11 @@ export type Plan = {
   stayPut: boolean;
   fullyPowered: RelocationOption[];
   partiallyPowered: RelocationOption[];
+};
+
+export type DayInfo = {
+  date: string;   // "yyyy-MM-dd"
+  stage: number;  // 1–6
 };
 
 async function getJson<T>(path: string): Promise<T> {
@@ -43,14 +48,9 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 export const getCampuses = () => getJson<Campus[]>("/campuses");
-
-export const getSchedule = (stage: number) =>
-  getJson<CampusSchedule[]>(`/schedule?stage=${stage}`);
-
-export const getStatus = (stage: number, time: string) =>
-  getJson<CampusStatus[]>(`/status?stage=${stage}&time=${encodeURIComponent(time)}`);
-
-export const getPlan = (from: string, start: string, end: string, stage: number) =>
+export const getDays     = (count = 30) => getJson<DayInfo[]>(`/days?count=${count}`);
+export const getSchedule = (stage: number) => getJson<CampusSchedule[]>(`/schedule?stage=${stage}`);
+export const getPlan     = (from: string, start: string, end: string, stage: number) =>
   getJson<Plan>(
     `/plan?from=${encodeURIComponent(from)}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&stage=${stage}`,
   );

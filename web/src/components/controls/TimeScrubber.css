@@ -9,14 +9,20 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.875rem;
+}
+
+.scrubber__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--text-subtle);
 }
 
 .scrubber__value {
   font-family: monospace;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 700;
   color: var(--text);
 }
 
@@ -24,4 +30,5 @@
   width: 100%;
   accent-color: var(--accent);
   cursor: pointer;
+  height: 4px;
 }

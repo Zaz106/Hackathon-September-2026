@@ -1,6 +1,12 @@
 "use client";
 
+import Dropdown from "./Dropdown";
 import "./StageSelect.css";
+
+const STAGE_OPTIONS = [1, 2, 3, 4, 5, 6].map((s) => ({
+  value: String(s),
+  label: `Stage ${s}`,
+}));
 
 type Props = {
   value: number;
@@ -9,19 +15,13 @@ type Props = {
 
 export default function StageSelect({ value, onChange }: Props) {
   return (
-    <label className="stage-select">
-      <span className="stage-select__label">Load-shedding stage</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="stage-select__input"
-      >
-        {[1, 2, 3, 4, 5, 6].map((stage) => (
-          <option key={stage} value={stage}>
-            Stage {stage}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="stage-select">
+      <Dropdown
+        label="Load-shedding stage"
+        options={STAGE_OPTIONS}
+        value={String(value)}
+        onChange={(v) => onChange(Number(v))}
+      />
+    </div>
   );
 }

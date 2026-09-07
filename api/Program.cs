@@ -1,4 +1,5 @@
 using CampusOutagePlanner.Campuses;
+using CampusOutagePlanner.Days;
 using CampusOutagePlanner.Planning;
 using CampusOutagePlanner.Schedule;
 
@@ -13,6 +14,10 @@ app.UseCors();
 
 // GET /campuses
 app.MapGet("/campuses", () => CampusSeed.All);
+
+// GET /days?count=30  — returns per-day stage data for the calendar
+app.MapGet("/days", (int? count) =>
+    Results.Ok(DaySeed.GetDays(DateOnly.FromDateTime(DateTime.Today), count ?? 30)));
 
 // GET /schedule?stage=4
 app.MapGet("/schedule", (int stage) =>
