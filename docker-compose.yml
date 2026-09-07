@@ -1,22 +1,37 @@
-version: '3.8'
+# Emeris Campus Outage Planner — Docker Compose
+#
+# Usage:
+#   docker compose up --build
+#
+# Services:
+#   api  → http://localhost:5080   (ASP.NET Core .NET 10)
+#   web  → http://localhost:3000   (Next.js 16)
+#
+# The browser calls the API directly at http://localhost:5080, so
+# NEXT_PUBLIC_API_URL is baked into the web image at build time.
 
 services:
-  backend:
+  api:
     build:
-      context: ./backend
+      context: ./api
+      dockerfile: Dockerfile
     ports:
-      - "5000:8080"
+      - "5080:5080"
     environment:
-      - ASPNETCORE_HTTP_PORTS=8080
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=5080
+    restart: unless-stopped
 
-  frontend:
+  web:
     build:
-      context: ./frontend
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        # Browser reaches the API via the exposed host port, not via the
+        # internal Docker network name — so localhost:5080 is correct here.
+        NEXT_PUBLIC_API_URL: http://localhost:5080
     ports:
       - "3000:3000"
-    environment:
-      # Optional: Make sure frontend knows where to fetch backend from
-      - NEXT_PUBLIC_API_URL=http://localhost:5000
     depends_on:
-      - backend
+      - api
+    restart: unless-stopped
