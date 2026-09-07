@@ -34,7 +34,7 @@
   /* Success — keep green */
   --success-bg:   #dcfce7;  /* green-100 */
   --success-text: #166534;  /* green-800 */
-  --timeline-green: rgba(134, 239, 172, 0.45); /* green-300/45 */
+  --timeline-green: #4Cbb17;                    /* user-specified lawn green */
 
   /* Danger — keep red */
   --error-bg:     #fee2e2;  /* red-100 */

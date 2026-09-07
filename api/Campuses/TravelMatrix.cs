@@ -3,16 +3,16 @@ namespace CampusOutagePlanner.Campuses;
 /// <summary>Hardcoded driving minutes between campuses. Symmetric, 0 on the diagonal.</summary>
 public static class TravelMatrix
 {
-    private static readonly string[] Order = ["sandton", "ruimsig", "rosebank", "vega"];
+    // Travel times updated to match verified campus locations (Sep 2026).
+    private static readonly string[] Order = ["sandton", "ruimsig", "rosebank", "waterfall"];
 
-    // TODO adjust placeholder travel times.
-    //                                   sandton ruimsig rosebank vega
+    //                                       sandton  ruimsig  rosebank  waterfall
     private static readonly int[,] Minutes4x4 =
     {
-        /* sandton  */ {  0, 45, 15, 20 },
-        /* ruimsig  */ { 45,  0, 40, 35 },
-        /* rosebank */ { 15, 40,  0, 20 },
-        /* vega     */ { 20, 35, 20,  0 },
+        /* sandton   */ {  0,  40,  15,  30 },
+        /* ruimsig   */ { 40,   0,  35,  45 },
+        /* rosebank  */ { 15,  35,   0,  25 },
+        /* waterfall */ { 30,  45,  25,   0 },
     };
 
     public static int Minutes(string fromId, string toId) =>

@@ -18,6 +18,13 @@
   gap: 0.625rem;
 }
 
+/* Prevent text selection while dragging handles */
+.timeline__rows--dragging,
+.timeline__rows--dragging * {
+  user-select: none;
+  cursor: ew-resize !important;
+}
+
 .timeline__row {
   display: flex;
   align-items: center;
@@ -39,7 +46,7 @@
   position: relative;
   height: 1.375rem;
   flex: 1;
-  overflow: hidden;
+  overflow: visible;   /* allow plan handles to extend slightly above/below */
   border-radius: 0.25rem;
   background-color: var(--timeline-green);
 }
@@ -48,10 +55,7 @@
   cursor: crosshair;
 }
 
-.timeline__bar--interactive:hover {
-  opacity: 0.9;
-}
-
+/* ── Outage segment (red) ───────────────────────────────────────────────────── */
 .timeline__outage {
   position: absolute;
   top: 0;
@@ -60,15 +64,54 @@
   opacity: 0.85;
 }
 
-.timeline__cursor {
+/* ── Plan window fill (semi-transparent) ────────────────────────────────────── */
+.timeline__plan-window {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background-color: var(--text);
-  opacity: 0.7;
+  background-color: rgba(15, 23, 42, 0.10);
+  pointer-events: none;
+  z-index: 1;
 }
 
+/* ── Time-of-day cursor (dashed vertical line) ──────────────────────────────── */
+.timeline__cursor {
+  position: absolute;
+  top:    -2px;
+  bottom: -2px;
+  width:  0;
+  border-left: 2px dashed var(--text);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ── Plan window drag handles (solid vertical lines) ────────────────────────── */
+.timeline__plan-handle {
+  position: absolute;
+  top:    -3px;
+  bottom: -3px;
+  width:  0;
+  border-left: 3px solid var(--accent);
+  cursor: ew-resize;
+  z-index: 5;
+  transition: border-color 0.1s;
+}
+
+.timeline__plan-handle--start {
+  transform: translateX(-1.5px);
+}
+
+.timeline__plan-handle--end {
+  transform: translateX(-1.5px);
+}
+
+.timeline__plan-handle--active {
+  border-color: var(--accent-light);
+  border-width: 3px;
+}
+
+/* ── Tick labels ────────────────────────────────────────────────────────────── */
 .timeline__ticks {
   display: flex;
   align-items: center;

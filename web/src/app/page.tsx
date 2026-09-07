@@ -190,6 +190,10 @@ export default function Home() {
           schedule={schedule}
           time={time}
           onTimeChange={setTime}
+          planStart={planStartMin}
+          planEnd={planEndMin}
+          onPlanStartChange={(v) => setPlanStartMin(Math.min(v, planEndMin - 15))}
+          onPlanEndChange={(v) => setPlanEndMin(Math.max(v, planStartMin + 15))}
         />
       </section>
 
