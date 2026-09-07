@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Campus, CampusStatus } from "@/lib/api";
+import "./CampusMap.css";
 
 type Props = {
   campuses: Campus[];
   statuses: CampusStatus[];
   homeId: string;
-  targetId?: string; // first fully powered option; draws the polyline
+  targetId?: string;
 };
 
 const COLOURS = { powered: "#22c55e", off: "#ef4444", unknown: "#64748b" };
@@ -20,7 +21,6 @@ export default function CampusMap({ campuses, statuses, homeId, targetId }: Prop
   const markersRef = useRef<Map<string, L.CircleMarker>>(new Map());
   const lineRef = useRef<L.Polyline | null>(null);
 
-  // Create the map and markers once; never re-create on state changes.
   useEffect(() => {
     if (!containerRef.current || mapRef.current || campuses.length === 0) return;
 
@@ -56,7 +56,6 @@ export default function CampusMap({ campuses, statuses, homeId, targetId }: Prop
     };
   }, [campuses]);
 
-  // Update marker colours and tooltips in place.
   useEffect(() => {
     for (const c of campuses) {
       const marker = markersRef.current.get(c.id);
@@ -72,7 +71,6 @@ export default function CampusMap({ campuses, statuses, homeId, targetId }: Prop
     }
   }, [campuses, statuses, homeId]);
 
-  // Polyline from home to the best fully powered option.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -84,13 +82,10 @@ export default function CampusMap({ campuses, statuses, homeId, targetId }: Prop
     if (!home || !target) return;
 
     lineRef.current = L.polyline(
-      [
-        [home.lat, home.lng],
-        [target.lat, target.lng],
-      ],
+      [[home.lat, home.lng], [target.lat, target.lng]],
       { color: "#38bdf8", weight: 4, dashArray: "8 8" },
     ).addTo(map);
   }, [campuses, homeId, targetId]);
 
-  return <div ref={containerRef} className="h-full w-full rounded-xl" />;
+  return <div ref={containerRef} className="campus-map" />;
 }

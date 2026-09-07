@@ -1,0 +1,24 @@
+/* ─── Time scrubber ─────────────────────────────────────────────────────────── */
+.scrubber {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.scrubber__header {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-subtle);
+}
+
+.scrubber__value {
+  font-family: monospace;
+  color: var(--text);
+}
+
+.scrubber__input {
+  width: 100%;
+  accent-color: var(--accent-hover);
+  cursor: pointer;
+}

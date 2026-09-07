@@ -1,0 +1,79 @@
+/* ─── Outage timeline ───────────────────────────────────────────────────────── */
+.timeline {
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-panel);
+  background-color: var(--panel);
+  padding: 1rem;
+}
+
+.timeline__title {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.timeline__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timeline__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.timeline__campus-name {
+  width: 9rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+.timeline__bar {
+  position: relative;
+  height: 1.5rem;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background-color: var(--timeline-green);
+}
+
+.timeline__outage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: var(--outage);
+}
+
+.timeline__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #ffffff;
+}
+
+.timeline__ticks {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.timeline__tick-spacer {
+  width: 9rem;
+  flex-shrink: 0;
+}
+
+.timeline__tick-labels {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  font-family: monospace;
+}

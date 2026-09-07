@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Campus, Plan, RelocationOption } from "@/lib/api";
+import "./PlanPanel.css";
 
 type Props = {
   plan: Plan | null;
@@ -16,16 +17,16 @@ export default function PlanPanel({ plan, campuses, window, error }: Props) {
 
   if (error) {
     return (
-      <Panel>
-        <p className="text-red-400">{error}</p>
-      </Panel>
+      <section className="plan-panel">
+        <p className="plan-panel__error">{error}</p>
+      </section>
     );
   }
   if (!plan) {
     return (
-      <Panel>
-        <p className="text-slate-400">Loading plan…</p>
-      </Panel>
+      <section className="plan-panel">
+        <p className="plan-panel__loading">Loading plan…</p>
+      </section>
     );
   }
 
@@ -38,30 +39,24 @@ export default function PlanPanel({ plan, campuses, window, error }: Props) {
   };
 
   return (
-    <Panel>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-base font-semibold">
+    <section className="plan-panel">
+      <div className="plan-panel__header">
+        <h2 className="plan-panel__title">
           Plan for {nameOf(plan.from)}, {window.start}–{window.end}, stage {window.stage}
         </h2>
-        <button
-          type="button"
-          onClick={copyPlan}
-          className="rounded-md border border-slate-700 px-3 py-1 text-sm text-slate-300 hover:bg-slate-800"
-        >
+        <button type="button" onClick={copyPlan} className="plan-panel__copy-btn">
           {copied ? "Copied" : "Copy plan as text"}
         </button>
       </div>
 
       {plan.stayPut && (
-        <p className="mb-3 rounded-md bg-emerald-900/50 px-3 py-2 text-emerald-300">
+        <p className="plan-panel__stay-put">
           Stay at {nameOf(plan.from)} — powered all window
         </p>
       )}
 
       {!plan.stayPut && noPower && (
-        <p className="rounded-md bg-red-900/50 px-3 py-2 text-red-300">
-          No campus is powered for this window
-        </p>
+        <p className="plan-panel__no-power">No campus is powered for this window</p>
       )}
 
       {plan.fullyPowered.length > 0 && (
@@ -83,12 +78,8 @@ export default function PlanPanel({ plan, campuses, window, error }: Props) {
           describe={(o) => `powered ${o.poweredFrom}–${o.poweredUntil}`}
         />
       )}
-    </Panel>
+    </section>
   );
-}
-
-function Panel({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-xl border border-slate-800 bg-slate-900 p-4">{children}</section>;
 }
 
 type OptionListProps = {
@@ -101,24 +92,22 @@ type OptionListProps = {
 
 function OptionList({ title, options, nameOf, highlightFirst, describe }: OptionListProps) {
   return (
-    <div className="mb-3">
-      <h3 className="mb-1 text-sm text-slate-400">{title}</h3>
-      <ol className="flex flex-col gap-1">
+    <div className="option-list">
+      <h3 className="option-list__heading">{title}</h3>
+      <ol className="option-list__items">
         {options.map((o, i) => (
           <li
             key={o.campusId}
-            className={`flex items-center justify-between rounded-md px-3 py-2 ${
-              highlightFirst && i === 0 ? "bg-sky-900/60 ring-1 ring-sky-500" : "bg-slate-800"
-            }`}
+            className={`option-item${highlightFirst && i === 0 ? " option-item--highlight" : ""}`}
           >
             <span>
-              <span className="mr-2 font-mono text-slate-500">#{i + 1}</span>
-              <span className="font-semibold">{nameOf(o.campusId)}</span>
+              <span className="option-item__rank">#{i + 1}</span>
+              <span className="option-item__name">{nameOf(o.campusId)}</span>
               {highlightFirst && i === 0 && (
-                <span className="ml-2 text-xs uppercase text-sky-300">best</span>
+                <span className="option-item__best">best</span>
               )}
             </span>
-            <span className="text-sm text-slate-300">
+            <span className="option-item__info">
               {o.travelMinutes} min away · {describe(o)}
             </span>
           </li>

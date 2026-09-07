@@ -1,8 +1,8 @@
 # ── Deps stage ────────────────────────────────────────────────────────────────
 FROM node:20-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json ./
+RUN npm install
 
 # ── Build stage ───────────────────────────────────────────────────────────────
 FROM node:20-alpine AS build
@@ -24,6 +24,8 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+# public/ may be empty; mkdir ensures COPY never fails.
+RUN mkdir -p ./public
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static

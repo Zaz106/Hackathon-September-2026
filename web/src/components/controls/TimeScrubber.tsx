@@ -1,18 +1,19 @@
 "use client";
 
 import { minutesToTime } from "@/lib/time";
+import "./TimeScrubber.css";
 
 type Props = {
-  value: number; // minutes since midnight
+  value: number;
   onChange: (minutes: number) => void;
 };
 
 export default function TimeScrubber({ value, onChange }: Props) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="flex justify-between text-slate-400">
+    <label className="scrubber">
+      <span className="scrubber__header">
         <span>Time of day</span>
-        <span className="font-mono text-slate-100">{minutesToTime(value)}</span>
+        <span className="scrubber__value">{minutesToTime(value)}</span>
       </span>
       <input
         type="range"
@@ -21,7 +22,7 @@ export default function TimeScrubber({ value, onChange }: Props) {
         step={15}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-sky-400"
+        className="scrubber__input"
       />
     </label>
   );

@@ -1,0 +1,64 @@
+/* ─── Page layout ───────────────────────────────────────────────────────────── */
+.page-main {
+  margin: 0 auto;
+  display: flex;
+  width: 100%;
+  max-width: 72rem; /* ~1152px — max-w-6xl */
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-subtle);
+}
+
+.page-api-error {
+  border-radius: 0.375rem;
+  background-color: var(--error-bg);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--error-text);
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .page-grid {
+    grid-template-columns: 360px 1fr;
+  }
+}
+
+.page-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-panel);
+  background-color: var(--panel);
+  padding: 1rem;
+}
+
+.page-map {
+  height: 420px;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-panel);
+  background-color: var(--panel);
+}

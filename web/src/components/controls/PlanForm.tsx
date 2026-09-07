@@ -1,6 +1,7 @@
 "use client";
 
 import type { Campus } from "@/lib/api";
+import "./PlanForm.css";
 
 export type PlanFormValues = { home: string; start: string; end: string };
 
@@ -11,9 +12,6 @@ type Props = {
   onSubmit: () => void;
 };
 
-const fieldClass =
-  "rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 w-full";
-
 export default function PlanForm({ campuses, values, onChange, onSubmit }: Props) {
   return (
     <form
@@ -21,16 +19,16 @@ export default function PlanForm({ campuses, values, onChange, onSubmit }: Props
         e.preventDefault();
         onSubmit();
       }}
-      className="flex flex-col gap-3 text-sm"
+      className="plan-form"
     >
-      <h2 className="text-base font-semibold">My plan</h2>
+      <h2 className="plan-form__title">My plan</h2>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-slate-400">I am at</span>
+      <label className="plan-form__field">
+        <span className="plan-form__field-label">I am at</span>
         <select
           value={values.home}
           onChange={(e) => onChange({ ...values, home: e.target.value })}
-          className={fieldClass}
+          className="plan-form__input"
         >
           {campuses.map((c) => (
             <option key={c.id} value={c.id}>
@@ -40,33 +38,30 @@ export default function PlanForm({ campuses, values, onChange, onSubmit }: Props
         </select>
       </label>
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-slate-400">Need power from</span>
+      <div className="plan-form__time-grid">
+        <label className="plan-form__field">
+          <span className="plan-form__field-label">Need power from</span>
           <input
             type="time"
             step={900}
             value={values.start}
             onChange={(e) => onChange({ ...values, start: e.target.value })}
-            className={fieldClass}
+            className="plan-form__input"
           />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-slate-400">until</span>
+        <label className="plan-form__field">
+          <span className="plan-form__field-label">until</span>
           <input
             type="time"
             step={900}
             value={values.end}
             onChange={(e) => onChange({ ...values, end: e.target.value })}
-            className={fieldClass}
+            className="plan-form__input"
           />
         </label>
       </div>
 
-      <button
-        type="submit"
-        className="rounded-md bg-sky-500 px-3 py-2 font-semibold text-slate-950 hover:bg-sky-400"
-      >
+      <button type="submit" className="plan-form__submit">
         Plan my move
       </button>
     </form>

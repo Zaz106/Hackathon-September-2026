@@ -1,9 +1,68 @@
-@import "tailwindcss";
+/* ─── Reset ────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
+/* ─── Design tokens ────────────────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg:           #020617;  /* slate-950 */
+  --panel:        #0f172a;  /* slate-900 */
+  --input-bg:     #1e293b;  /* slate-800 */
+
+  /* Borders */
+  --border-panel: #1e293b;  /* slate-800 */
+  --border-input: #334155;  /* slate-700 */
+
+  /* Text */
+  --text:         #f1f5f9;  /* slate-100 */
+  --text-dim:     #cbd5e1;  /* slate-300 */
+  --text-subtle:  #94a3b8;  /* slate-400 */
+  --text-muted:   #64748b;  /* slate-500 */
+
+  /* Accent (sky) */
+  --accent:       #0ea5e9;  /* sky-500 */
+  --accent-hover: #38bdf8;  /* sky-400 */
+  --accent-light: #7dd3fc;  /* sky-300 */
+  --accent-bg:    rgba(12, 74, 110, 0.6);    /* sky-900/60 */
+  --accent-ring:  #0ea5e9;
+
+  /* Success (emerald) */
+  --success-bg:   rgba(6, 78, 59, 0.5);     /* emerald-900/50 */
+  --success-text: #6ee7b7;  /* emerald-300 */
+  --timeline-green: rgba(4, 120, 87, 0.5);  /* emerald-700/50 */
+
+  /* Danger (red) */
+  --error-bg:     rgba(127, 29, 29, 0.5);   /* red-900/50 */
+  --error-text:   #fca5a5;  /* red-300 */
+  --error:        #f87171;  /* red-400 */
+  --outage:       #dc2626;  /* red-600 */
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────────────── */
 html {
+  height: 100%;
   color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
+  margin: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+}
+
+p {
+  margin: 0;
 }

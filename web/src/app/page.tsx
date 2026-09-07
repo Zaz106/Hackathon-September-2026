@@ -18,20 +18,24 @@ import TimeScrubber from "@/components/controls/TimeScrubber";
 import PlanForm, { type PlanFormValues } from "@/components/controls/PlanForm";
 import OutageTimeline from "@/components/timeline/OutageTimeline";
 import PlanPanel from "@/components/plan/PlanPanel";
+import "./page.css";
 
 const CampusMap = dynamic(() => import("@/components/map/CampusMap"), {
   ssr: false,
-  loading: () => <div className="flex h-full items-center justify-center text-slate-500">Loading map…</div>,
+  loading: () => (
+    <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--text-muted)" }}>
+      Loading map…
+    </div>
+  ),
 });
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export default function Home() {
-  // Demo defaults: stage 4, 10:00, home Sandton, window 10:00-14:00.
   const [stage, setStage] = useState(4);
   const [time, setTime] = useState(600);
   const [form, setForm] = useState<PlanFormValues>({ home: "sandton", start: "10:00", end: "14:00" });
-  const [planRequest, setPlanRequest] = useState(0); // bumped by the form's submit button
+  const [planRequest, setPlanRequest] = useState(0);
 
   const [campuses, setCampuses] = useState<Campus[]>([]);
   const [schedule, setSchedule] = useState<CampusSchedule[]>([]);
@@ -44,7 +48,6 @@ export default function Home() {
     getCampuses().then(setCampuses).catch((e) => setApiError(errorText(e)));
   }, []);
 
-  // Stage or time changed: refetch status + schedule, debounced for the slider.
   useEffect(() => {
     let cancelled = false;
     const handle = setTimeout(() => {
@@ -63,7 +66,6 @@ export default function Home() {
     };
   }, [stage, time]);
 
-  // Plan form changed (or submitted), or stage changed: refetch the plan.
   useEffect(() => {
     let cancelled = false;
     getPlan(form.home, form.start, form.end, stage)
@@ -73,29 +75,25 @@ export default function Home() {
         setPlanError(null);
       })
       .catch((e) => !cancelled && setPlanError(errorText(e)));
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [form, stage, planRequest]);
 
   const targetId = plan && !plan.stayPut ? plan.fullyPowered[0]?.campusId : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Emeris Cross-Campus Load-Shedding Planner</h1>
-        <p className="text-sm text-slate-400">
+    <main className="page-main">
+      <header className="page-header">
+        <h1 className="page-title">Emeris Cross-Campus Load-Shedding Planner</h1>
+        <p className="page-subtitle">
           I&apos;m at campus X and need power for a few hours today. Which Emeris campus should I go to?
         </p>
         {apiError && (
-          <p className="rounded-md bg-red-900/50 px-3 py-2 text-sm text-red-300">
-            Cannot reach the API: {apiError}
-          </p>
+          <p className="page-api-error">Cannot reach the API: {apiError}</p>
         )}
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
-        <section className="flex flex-col gap-5 rounded-xl border border-slate-800 bg-slate-900 p-4">
+      <div className="page-grid">
+        <section className="page-controls">
           <StageSelect value={stage} onChange={setStage} />
           <TimeScrubber value={time} onChange={setTime} />
           <PlanForm
@@ -106,7 +104,7 @@ export default function Home() {
           />
         </section>
 
-        <section className="h-[420px] overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <section className="page-map">
           <CampusMap campuses={campuses} statuses={statuses} homeId={form.home} targetId={targetId} />
         </section>
       </div>
