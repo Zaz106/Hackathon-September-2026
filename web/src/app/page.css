@@ -111,6 +111,15 @@
   border-color: var(--accent);
 }
 
+/* ─── Today's outage timeline ───────────────────────────────────────────────*/
+.page-timeline-wrap {
+  border-radius: 0.875rem;
+  border: 1px solid var(--border-panel);
+  background-color: var(--panel);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
 /* ─── Bottom grid ───────────────────────────────────────────────────────────*/
 .page-bottom-grid {
   display: grid;

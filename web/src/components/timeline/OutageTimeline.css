@@ -1,10 +1,6 @@
 /* ─── Outage timeline ───────────────────────────────────────────────────────── */
 .timeline {
-  border-radius: 0.875rem;
-  border: 1px solid var(--border-panel);
-  background-color: var(--panel);
   padding: 1.25rem;
-  box-shadow: var(--shadow-panel);
 }
 
 .timeline__title {
@@ -46,6 +42,14 @@
   overflow: hidden;
   border-radius: 0.25rem;
   background-color: var(--timeline-green);
+}
+
+.timeline__bar--interactive {
+  cursor: crosshair;
+}
+
+.timeline__bar--interactive:hover {
+  opacity: 0.9;
 }
 
 .timeline__outage {

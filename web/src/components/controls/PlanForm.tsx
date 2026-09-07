@@ -53,21 +53,23 @@ export default function PlanForm({
         {locationError && <p className="plan-form__location-error">{locationError}</p>}
       </div>
 
-      {/* Plan window sliders */}
+      {/* Plan window sliders — constraints enforced in onChange only,
+          no cross-dependent min/max HTML attributes to avoid thumb conflicts */}
       <div className="plan-form__section">
         <p className="plan-form__section-label">Plan window</p>
         <TimeScrubber
           label="Need power from"
           value={planStartMinutes}
-          max={Math.max(0, planEndMinutes - 15)}
-          onChange={(v) => onPlanStartChange(v)}
+          min={0}
+          max={1425}
+          onChange={(v) => onPlanStartChange(Math.min(v, planEndMinutes - 15))}
         />
         <TimeScrubber
           label="Until"
           value={planEndMinutes}
-          min={planStartMinutes + 15}
+          min={15}
           max={1440}
-          onChange={(v) => onPlanEndChange(v)}
+          onChange={(v) => onPlanEndChange(Math.max(v, planStartMinutes + 15))}
         />
       </div>
     </div>

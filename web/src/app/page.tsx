@@ -11,6 +11,8 @@ import StageSelect from "@/components/controls/StageSelect";
 import TimeScrubber from "@/components/controls/TimeScrubber";
 import PlanForm from "@/components/controls/PlanForm";
 import PlanPanel from "@/components/plan/PlanPanel";
+import Dropdown from "@/components/controls/Dropdown";
+import OutageTimeline from "@/components/timeline/OutageTimeline";
 import "./page.css";
 
 const CampusMap = dynamic(() => import("@/components/map/CampusMap"), {
@@ -20,6 +22,19 @@ const CampusMap = dynamic(() => import("@/components/map/CampusMap"), {
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const todayISO  = () => new Date().toISOString().slice(0, 10);
+
+// ── Date label helpers (static — no state dependency) ─────────────────────
+const DAYS_SHORT   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function formatDateLabel(dateStr: string, stageNum: number): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt        = new Date(y, m - 1, d);
+  const isToday   = dt.toDateString() === new Date().toDateString();
+  const prefix    = isToday
+    ? 'Today'
+    : `${DAYS_SHORT[dt.getDay()]} ${d} ${MONTHS_SHORT[m - 1]}`;
+  return `${prefix}  ·  Stage ${stageNum}`;
+}
 
 export default function Home() {
   // ── State ─────────────────────────────────────────────────────────────────
@@ -122,9 +137,11 @@ export default function Home() {
 
   const targetId = plan && !plan.stayPut ? plan.fullyPowered[0]?.campusId : undefined;
 
-  // Compute min/max dates for the date picker from the days data
-  const minDate = days[0]?.date;
-  const maxDate = days[days.length - 1]?.date;
+  // ── Build date dropdown options ────────────────────────────────────────────
+  const dateOptions = days.map((d) => ({
+    value: d.date,
+    label: formatDateLabel(d.date, d.stage),
+  }));
 
   return (
     <main className="page-main">
@@ -153,21 +170,28 @@ export default function Home() {
       {/* ── Date + Stage bar (below map) ─────────────────────────────────── */}
       <div className="page-date-bar">
         <div className="page-date-bar__field">
-          <label className="page-date-bar__label" htmlFor="date-picker">Date</label>
-          <input
-            id="date-picker"
-            type="date"
-            className="page-date-bar__input"
+          <Dropdown
+            label="Date"
+            options={dateOptions}
             value={selectedDate}
-            min={minDate}
-            max={maxDate}
-            onChange={(e) => handleDateChange(e.target.value)}
+            onChange={handleDateChange}
+            placeholder="Select date…"
           />
         </div>
         <div className="page-date-bar__field page-date-bar__field--stage">
           <StageSelect value={stage} onChange={setStage} />
         </div>
       </div>
+
+      {/* ── Today's outage timeline ───────────────────────────────────────── */}
+      <section className="page-timeline-wrap">
+        <OutageTimeline
+          campuses={campuses}
+          schedule={schedule}
+          time={time}
+          onTimeChange={setTime}
+        />
+      </section>
 
       {/* ── Bottom grid: controls + plan ─────────────────────────────────── */}
       <div className="page-bottom-grid">

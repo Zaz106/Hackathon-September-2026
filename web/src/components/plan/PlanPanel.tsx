@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { Campus, Plan, RelocationOption } from "@/lib/api";
 import "./PlanPanel.css";
 
@@ -12,7 +11,6 @@ type Props = {
 };
 
 export default function PlanPanel({ plan, campuses, window, error }: Props) {
-  const [copied, setCopied] = useState(false);
   const nameOf = (id: string) => campuses.find((c) => c.id === id)?.name ?? id;
 
   if (error) {
@@ -32,22 +30,12 @@ export default function PlanPanel({ plan, campuses, window, error }: Props) {
 
   const noPower = plan.fullyPowered.length === 0 && plan.partiallyPowered.length === 0;
 
-  const copyPlan = async () => {
-    await navigator.clipboard.writeText(planToText(plan, nameOf, window));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-
   return (
     <section className="plan-panel">
-      <div className="plan-panel__header">
-        <h2 className="plan-panel__title">
-          Plan for {nameOf(plan.from)}, {window.start}–{window.end}, stage {window.stage}
-        </h2>
-        <button type="button" onClick={copyPlan} className="plan-panel__copy-btn">
-          {copied ? "Copied" : "Copy plan as text"}
-        </button>
-      </div>
+      <h2 className="plan-panel__title">
+        Plan for {nameOf(plan.from)}, {window.start}–{window.end}
+        <span className="plan-panel__stage-badge">Stage {window.stage}</span>
+      </h2>
 
       {plan.stayPut && (
         <p className="plan-panel__stay-put">
@@ -115,24 +103,4 @@ function OptionList({ title, options, nameOf, highlightFirst, describe }: Option
       </ol>
     </div>
   );
-}
-
-function planToText(
-  plan: Plan,
-  nameOf: (id: string) => string,
-  window: { start: string; end: string; stage: number },
-): string {
-  const lines = [`Plan from ${nameOf(plan.from)}, ${window.start}-${window.end}, stage ${window.stage}`];
-  if (plan.stayPut) lines.push(`Stay at ${nameOf(plan.from)} - powered all window`);
-  plan.fullyPowered.forEach((o, i) =>
-    lines.push(`${i + 1}. ${nameOf(o.campusId)} - ${o.travelMinutes} min - powered until ${o.poweredUntil}`),
-  );
-  if (plan.partiallyPowered.length > 0) lines.push("Partially powered:");
-  plan.partiallyPowered.forEach((o) =>
-    lines.push(`- ${nameOf(o.campusId)} - ${o.travelMinutes} min - powered ${o.poweredFrom}-${o.poweredUntil}`),
-  );
-  if (!plan.stayPut && plan.fullyPowered.length === 0 && plan.partiallyPowered.length === 0) {
-    lines.push("No campus is powered for this window");
-  }
-  return lines.join("\n");
 }
