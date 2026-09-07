@@ -34,10 +34,10 @@ export default function CampusMap({ campuses, statuses, homeId, targetId }: Prop
     for (const c of campuses) {
       const marker = L.circleMarker([c.lat, c.lng], {
         radius: 12,
-        weight: 2,
-        color: "#0f172a",
+        weight: 2.5,
+        color: "#ffffff",
         fillColor: COLOURS.unknown,
-        fillOpacity: 0.9,
+        fillOpacity: 1,
       }).addTo(map);
       marker.bindTooltip(c.name);
       markers.set(c.id, marker);
@@ -63,7 +63,7 @@ export default function CampusMap({ campuses, statuses, homeId, targetId }: Prop
       const status = statuses.find((s) => s.campusId === c.id);
       const fill = !status ? COLOURS.unknown : status.powered ? COLOURS.powered : COLOURS.off;
       const isHome = c.id === homeId;
-      marker.setStyle({ fillColor: fill, color: isHome ? "#ffffff" : "#0f172a", weight: isHome ? 3 : 2 });
+      marker.setStyle({ fillColor: fill, color: isHome ? "#0f172a" : "#ffffff", weight: isHome ? 3 : 2.5 });
 
       const state = !status ? "" : status.powered ? "powered" : "off";
       const next = status?.nextChange ? `, next change ${status.nextChange}` : "";

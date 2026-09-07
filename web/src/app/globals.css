@@ -5,46 +5,51 @@
   box-sizing: border-box;
 }
 
-/* ─── Design tokens ────────────────────────────────────────────────────────── */
+/* ─── Design tokens — LIGHT MODE ───────────────────────────────────────────── */
 :root {
+  color-scheme: light;
+
   /* Backgrounds */
-  --bg:           #020617;  /* slate-950 */
-  --panel:        #0f172a;  /* slate-900 */
-  --input-bg:     #1e293b;  /* slate-800 */
+  --bg:           #f1f5f9;  /* slate-100 — page wash */
+  --panel:        #ffffff;  /* white cards */
+  --input-bg:     #f8fafc;  /* slate-50 — inputs */
 
   /* Borders */
-  --border-panel: #1e293b;  /* slate-800 */
-  --border-input: #334155;  /* slate-700 */
+  --border-panel: #e2e8f0;  /* slate-200 */
+  --border-input: #cbd5e1;  /* slate-300 */
 
   /* Text */
-  --text:         #f1f5f9;  /* slate-100 */
-  --text-dim:     #cbd5e1;  /* slate-300 */
-  --text-subtle:  #94a3b8;  /* slate-400 */
-  --text-muted:   #64748b;  /* slate-500 */
+  --text:         #0f172a;  /* slate-900 */
+  --text-dim:     #334155;  /* slate-700 */
+  --text-subtle:  #64748b;  /* slate-500 */
+  --text-muted:   #94a3b8;  /* slate-400 */
 
-  /* Accent (sky) */
-  --accent:       #0ea5e9;  /* sky-500 */
-  --accent-hover: #38bdf8;  /* sky-400 */
-  --accent-light: #7dd3fc;  /* sky-300 */
-  --accent-bg:    rgba(12, 74, 110, 0.6);    /* sky-900/60 */
-  --accent-ring:  #0ea5e9;
+  /* Accent: BLACK (user request — keep green and red as-is) */
+  --accent:       #0f172a;
+  --accent-hover: #1e293b;
+  --accent-light: #475569;  /* slate-600 */
+  --accent-bg:    rgba(15, 23, 42, 0.07);
+  --accent-ring:  #0f172a;
 
-  /* Success (emerald) */
-  --success-bg:   rgba(6, 78, 59, 0.5);     /* emerald-900/50 */
-  --success-text: #6ee7b7;  /* emerald-300 */
-  --timeline-green: rgba(4, 120, 87, 0.5);  /* emerald-700/50 */
+  /* Success — keep green */
+  --success-bg:   #dcfce7;  /* green-100 */
+  --success-text: #166534;  /* green-800 */
+  --timeline-green: rgba(134, 239, 172, 0.45); /* green-300/45 */
 
-  /* Danger (red) */
-  --error-bg:     rgba(127, 29, 29, 0.5);   /* red-900/50 */
-  --error-text:   #fca5a5;  /* red-300 */
-  --error:        #f87171;  /* red-400 */
+  /* Danger — keep red */
+  --error-bg:     #fee2e2;  /* red-100 */
+  --error-text:   #991b1b;  /* red-800 */
+  --error:        #dc2626;  /* red-600 */
   --outage:       #dc2626;  /* red-600 */
+
+  /* Elevation (panels lift slightly) */
+  --shadow-panel: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-panel-lg: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
 }
 
 /* ─── Base ──────────────────────────────────────────────────────────────────── */
 html {
   height: 100%;
-  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

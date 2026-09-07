@@ -33,9 +33,8 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export default function Home() {
   const [stage, setStage] = useState(4);
-  const [time, setTime] = useState(600);
-  const [form, setForm] = useState<PlanFormValues>({ home: "sandton", start: "10:00", end: "14:00" });
-  const [planRequest, setPlanRequest] = useState(0);
+  const [time, setTime] = useState(600); // minutes since midnight
+  const [form, setForm] = useState<PlanFormValues>({ home: "sandton" });
 
   const [campuses, setCampuses] = useState<Campus[]>([]);
   const [schedule, setSchedule] = useState<CampusSchedule[]>([]);
@@ -44,10 +43,15 @@ export default function Home() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
 
+  // Plan window is always: scrubber time → scrubber time + 4 hours (capped at 24:00)
+  const planStart = minutesToTime(time);
+  const planEnd   = minutesToTime(Math.min(time + 240, 1440));
+
   useEffect(() => {
     getCampuses().then(setCampuses).catch((e) => setApiError(errorText(e)));
   }, []);
 
+  // Stage or time → refresh status (map colours) and schedule (timeline)
   useEffect(() => {
     let cancelled = false;
     const handle = setTimeout(() => {
@@ -60,15 +64,13 @@ export default function Home() {
         })
         .catch((e) => !cancelled && setApiError(errorText(e)));
     }, 150);
-    return () => {
-      cancelled = true;
-      clearTimeout(handle);
-    };
+    return () => { cancelled = true; clearTimeout(handle); };
   }, [stage, time]);
 
+  // Home campus, scrubber time, or stage → refresh plan
   useEffect(() => {
     let cancelled = false;
-    getPlan(form.home, form.start, form.end, stage)
+    getPlan(form.home, planStart, planEnd, stage)
       .then((nextPlan) => {
         if (cancelled) return;
         setPlan(nextPlan);
@@ -76,7 +78,7 @@ export default function Home() {
       })
       .catch((e) => !cancelled && setPlanError(errorText(e)));
     return () => { cancelled = true; };
-  }, [form, stage, planRequest]);
+  }, [form.home, planStart, planEnd, stage]);
 
   const targetId = plan && !plan.stayPut ? plan.fullyPowered[0]?.campusId : undefined;
 
@@ -85,7 +87,7 @@ export default function Home() {
       <header className="page-header">
         <h1 className="page-title">Emeris Cross-Campus Load-Shedding Planner</h1>
         <p className="page-subtitle">
-          I&apos;m at campus X and need power for a few hours today. Which Emeris campus should I go to?
+          I&apos;m at campus X and need power for the next few hours. Which Emeris campus should I go to?
         </p>
         {apiError && (
           <p className="page-api-error">Cannot reach the API: {apiError}</p>
@@ -96,12 +98,7 @@ export default function Home() {
         <section className="page-controls">
           <StageSelect value={stage} onChange={setStage} />
           <TimeScrubber value={time} onChange={setTime} />
-          <PlanForm
-            campuses={campuses}
-            values={form}
-            onChange={setForm}
-            onSubmit={() => setPlanRequest((n) => n + 1)}
-          />
+          <PlanForm campuses={campuses} values={form} onChange={setForm} />
         </section>
 
         <section className="page-map">
@@ -114,7 +111,7 @@ export default function Home() {
       <PlanPanel
         plan={plan}
         campuses={campuses}
-        window={{ start: form.start, end: form.end, stage }}
+        window={{ start: planStart, end: planEnd, stage }}
         error={planError}
       />
     </main>
