@@ -1,86 +1,42 @@
-# Emeris Cross-Campus Load-Shedding Planner
+![Campus Planner on desktop and mobile](.github/assets/banner.jpg)
 
-Demo-quality web app that answers one question for a student:
+# Campus Planner
 
-> "I'm at campus X and need power from 10:00 to 14:00 today. Which Emeris campus should I go to?"
+Load-shedding cuts power to different parts of Johannesburg at different times. This app tells a student which campus will have power for the hours they want to study, and how far away it is.
 
-Four Johannesburg campuses: Sandton, Ruimsig, Rosebank College, Vega. No database, no auth,
-no external APIs. The load-shedding schedule is a deterministic generator, travel times are a
-hardcoded 4×4 matrix, and the map is Leaflet + OpenStreetMap tiles.
+Built by a team of two at our September 2026 campus hackathon. **We came 2nd.**
 
-See `HANDOFF.md` for status, assumptions and next steps.
+![Choosing a campus and stage, and seeing where to go](.github/assets/demo.webp)
 
-## Layout
+## What it does
 
-```
-campus-outage-planner/
-├── api/              ASP.NET Core minimal API (C#, .NET 10) — port 5080
-├── web/              Next.js 16 (App Router, TypeScript, Tailwind v4) — port 3000
-└── docker-compose.yml
-```
+- **Plans your day:** choose your campus and hours, and it ranks the others by power, then travel time.
+- **Shows it on a map:** green campuses have power, red ones don't, with a line to the best option.
+- **Covers every stage:** stages 1 to 6, with each campus's outages for the day on one timeline.
+- **Shows where you are:** share your location to see yourself next to the campuses.
 
-## 🐳 Run with Docker (recommended)
+The outage schedule and travel times are sample data made for the hackathon, not a live feed.
 
-**Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+## Built with
+
+Next.js 16, React 19, TypeScript, Leaflet and OpenStreetMap on the front. ASP.NET Core and C# on .NET 10 behind it.
+
+## Run it
+
+With Docker:
 
 ```bash
 docker compose up --build
 ```
 
-- API → <http://localhost:5080>
-- Web → <http://localhost:3000>
-
-To stop: `Ctrl+C`, then `docker compose down`.
-
-> **First build** downloads .NET 10 and Node 20 base images (~1 GB) and compiles both projects —
-> allow 3–5 minutes. Subsequent builds reuse the layer cache and are much faster.
-
-## Run locally (two terminals)
-
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and Node 20.
-
-**Terminal 1 — API:**
+Or in two terminals, with the .NET 10 SDK and Node 20 or newer:
 
 ```bash
-cd api
-dotnet run            # http://localhost:5080
+cd api && dotnet run
 ```
-
-**Terminal 2 — web:**
 
 ```bash
-cd web
-cp .env.local.example .env.local   # optional; defaults to http://localhost:5080
-npm install
-npm run dev           # http://localhost:3000
+cd web && npm install && npm run dev
 ```
 
-## API
-
-All endpoints are GET and return JSON. CORS is open to `http://localhost:3000`.
-
-| Endpoint | Example |
-|---|---|
-| `/campuses` | `curl http://localhost:5080/campuses` |
-| `/schedule?stage=4` | `curl "http://localhost:5080/schedule?stage=4"` |
-| `/status?stage=4&time=10:30` | `curl "http://localhost:5080/status?stage=4&time=10:30"` |
-| `/plan?from=ruimsig&start=10:00&end=14:00&stage=4` | `curl "http://localhost:5080/plan?from=ruimsig&start=10:00&end=14:00&stage=4"` |
-
-Invalid `stage` (not 1–6), unknown `from`, or a bad time window returns `400 { "error": "..." }`.
-
-Expected `/plan` response for the example above:
-
-```json
-{"from":"ruimsig","stayPut":false,
- "fullyPowered":[{"campusId":"vega","travelMinutes":35,"poweredUntil":"18:00"},
-                 {"campusId":"sandton","travelMinutes":45,"poweredUntil":"24:00"}],
- "partiallyPowered":[{"campusId":"rosebank","travelMinutes":40,"poweredFrom":"10:00","poweredUntil":"12:00"}]}
-```
-
-## Schedule rule
-
-The day has 12 two-hour slots (slot 0 = 00:00–02:00). At stage `s` (1–6), block `b` is off during
-slots `[3b, 3b + s)` wrapping modulo 12. Campus blocks: Sandton 0, Ruimsig 1, Rosebank College 2, Vega 3.
-
-At stage 4 that gives: Sandton off 00:00–08:00, Ruimsig off 06:00–14:00, Rosebank off 12:00–20:00,
-Vega off 00:00–02:00 and 18:00–24:00.
+Open [localhost:3000](http://localhost:3000). The API runs on port 5080.
