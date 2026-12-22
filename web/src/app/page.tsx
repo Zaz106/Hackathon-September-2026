@@ -60,14 +60,15 @@ export default function Home() {
   // ── Initial data load ──────────────────────────────────────────────────────
   useEffect(() => {
     getCampuses().then(setCampuses).catch((e) => setApiError(errorText(e)));
-    getDays(60).then(setDays).catch(console.error);
+    getDays(60)
+      .then((loaded) => {
+        setDays(loaded);
+        // Start on today's stage
+        const today = loaded.find((d) => d.date === todayISO());
+        if (today) setStage(today.stage);
+      })
+      .catch(console.error);
   }, []);
-
-  // Auto-set today's stage once days are loaded
-  useEffect(() => {
-    const today = days.find((d) => d.date === todayISO());
-    if (today) setStage(today.stage);
-  }, [days]);
 
   // ── Fetch schedule when stage changes (date change updates stage first) ────
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function Home() {
       .then((p) => { if (!cancelled) { setPlan(p); setPlanError(null); } })
       .catch((e) => { if (!cancelled) setPlanError(errorText(e)); });
     return () => { cancelled = true; };
-  }, [home, planStart, planEnd, stage]);
+  }, [home, planStart, planEnd, planStartMin, planEndMin, stage]);
 
   // ── Date picker → auto-select preset stage ────────────────────────────────
   const handleDateChange = (date: string) => {

@@ -99,7 +99,7 @@ export default function CampusMap({ campuses, statuses, homeId, targetId, userLo
     lineRef.current = line;
 
     // Attach the CSS animation to the underlying SVG path
-    const path = (line as any)._path as SVGPathElement | undefined;
+    const path = line.getElement() as SVGPathElement | undefined;
     if (path) path.classList.add("route-animated");
   }, [campuses, homeId, targetId]);
 

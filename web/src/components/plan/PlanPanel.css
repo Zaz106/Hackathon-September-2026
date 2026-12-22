@@ -26,9 +26,22 @@
 }
 
 .plan-panel__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text);
+}
+
+.plan-panel__stage-badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--bg);
+  color: var(--text-dim);
+  font-size: 0.75rem;
 }
 
 .plan-panel__copy-btn {
